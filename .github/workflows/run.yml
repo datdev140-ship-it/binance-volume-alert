@@ -1,4 +1,4 @@
-name: Pump Detector
+name: Binance Alert Bot
 
 on:
   schedule:
@@ -8,6 +8,9 @@ on:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - uses: actions/checkout@v4
@@ -23,11 +26,3 @@ jobs:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: python bot.py
-
-      - name: Commit alerted.json
-        run: |
-          git config --global user.name "bot"
-          git config --global user.email "bot@github.com"
-          git add alerted.json
-          git commit -m "update alerts" || echo "no changes"
-          git push
