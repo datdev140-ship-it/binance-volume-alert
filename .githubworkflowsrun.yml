@@ -1,0 +1,33 @@
+name: Pump Detector
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run Bot
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: python bot.py
+
+      - name: Commit alerted.json
+        run: |
+          git config --global user.name "bot"
+          git config --global user.email "bot@github.com"
+          git add alerted.json
+          git commit -m "update alerts" || echo "no changes"
+          git push
